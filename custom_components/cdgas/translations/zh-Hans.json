@@ -1,0 +1,98 @@
+{
+  "title": "成都燃气",
+  "config": {
+    "step": {
+      "user": {
+        "title": "登录成都燃气",
+        "description": "输入成都燃气微网厅账号的手机号和密码。集成会读取账号的默认燃气卡。",
+        "data": {
+          "username": "手机号",
+          "password": "密码"
+        }
+      },
+      "reauth_confirm": {
+        "title": "重新登录",
+        "description": "输入成都燃气微网厅账号的手机号和密码。集成会读取账号的默认燃气卡。",
+        "data": {
+          "username": "手机号",
+          "password": "密码"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "请检查手机号和密码。",
+      "cannot_connect": "暂时无法读取成都燃气数据，请稍后重试。",
+      "no_card": "请在成都燃气微网厅设置默认燃气卡。",
+      "card_changed": "请使用与原配置相同的默认燃气卡。"
+    },
+    "abort": {
+      "already_configured": "这张燃气卡已经添加。",
+      "unique_id_mismatch": "默认燃气卡与原配置不同。",
+      "reauth_successful": "成都燃气登录信息已更新。"
+    }
+  },
+  "entity": {
+    "sensor": {
+      "arrears": {
+        "name": "欠费总额"
+      },
+      "bill_month": {
+        "name": "最近账单月份"
+      },
+      "bill_usage": {
+        "name": "最近账单用气量"
+      },
+      "bill_charge": {
+        "name": "最近账单燃气费"
+      },
+      "bill_arrears": {
+        "name": "最近账单欠费"
+      },
+      "tier_1_remaining": {
+        "name": "一阶梯余量"
+      },
+      "tier_2_remaining": {
+        "name": "二阶梯余量"
+      },
+      "tier_1_price": {
+        "name": "一阶梯单价"
+      },
+      "tier_2_price": {
+        "name": "二阶梯单价"
+      },
+      "tier_3_price": {
+        "name": "三阶梯单价"
+      },
+      "tier_1_used_percent": {
+        "name": "一阶梯使用比例"
+      },
+      "tier_2_used_percent": {
+        "name": "二阶梯使用比例"
+      }
+    },
+    "binary_sensor": {
+      "heating": {
+        "name": "采暖用户"
+      },
+      "bill_settled": {
+        "name": "最近账单已结清"
+      }
+    }
+  },
+  "services": {
+    "get_bill_history": {
+      "name": "查询历史账单",
+      "description": "读取已配置燃气卡的一页账单。",
+      "fields": {
+        "config_entry_id": {
+          "name": "成都燃气配置",
+          "description": "选择要查询的燃气卡。"
+        },
+        "page": {
+          "name": "页码",
+          "description": "从第 1 页开始。"
+        }
+      }
+    }
+  }
+}

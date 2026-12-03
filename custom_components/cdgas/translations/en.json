@@ -1,0 +1,98 @@
+{
+  "title": "Chengdu Gas",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Sign in to Chengdu Gas",
+        "description": "Enter the mobile number and password for your Chengdu Gas mobile service hall account. The integration uses your default gas card.",
+        "data": {
+          "username": "Mobile number",
+          "password": "Password"
+        }
+      },
+      "reauth_confirm": {
+        "title": "Sign in again",
+        "description": "Enter the mobile number and password for your Chengdu Gas mobile service hall account. The integration uses your default gas card.",
+        "data": {
+          "username": "Mobile number",
+          "password": "Password"
+        }
+      }
+    },
+    "error": {
+      "invalid_auth": "Check the mobile number and password.",
+      "cannot_connect": "Could not read from Chengdu Gas. Try again later.",
+      "no_card": "Set a default gas card in the Chengdu Gas mobile service hall.",
+      "card_changed": "These credentials must use the same default gas card as the original entry."
+    },
+    "abort": {
+      "already_configured": "This gas card is already configured.",
+      "unique_id_mismatch": "Default gas card differs from the original entry.",
+      "reauth_successful": "Chengdu Gas credentials updated."
+    }
+  },
+  "entity": {
+    "sensor": {
+      "arrears": {
+        "name": "Total arrears"
+      },
+      "bill_month": {
+        "name": "Latest bill month"
+      },
+      "bill_usage": {
+        "name": "Latest billed usage"
+      },
+      "bill_charge": {
+        "name": "Latest gas charge"
+      },
+      "bill_arrears": {
+        "name": "Latest bill arrears"
+      },
+      "tier_1_remaining": {
+        "name": "Tier 1 remaining"
+      },
+      "tier_2_remaining": {
+        "name": "Tier 2 remaining"
+      },
+      "tier_1_price": {
+        "name": "Tier 1 unit price"
+      },
+      "tier_2_price": {
+        "name": "Tier 2 unit price"
+      },
+      "tier_3_price": {
+        "name": "Tier 3 unit price"
+      },
+      "tier_1_used_percent": {
+        "name": "Tier 1 quota used"
+      },
+      "tier_2_used_percent": {
+        "name": "Tier 2 quota used"
+      }
+    },
+    "binary_sensor": {
+      "heating": {
+        "name": "Heating customer"
+      },
+      "bill_settled": {
+        "name": "Latest bill settled"
+      }
+    }
+  },
+  "services": {
+    "get_bill_history": {
+      "name": "Get bill history",
+      "description": "Read one page of gas bills for the configured default gas card.",
+      "fields": {
+        "config_entry_id": {
+          "name": "Chengdu Gas configuration",
+          "description": "The gas card to read."
+        },
+        "page": {
+          "name": "Page",
+          "description": "Page number starting at 1."
+        }
+      }
+    }
+  }
+}

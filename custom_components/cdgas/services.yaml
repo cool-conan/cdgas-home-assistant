@@ -1,0 +1,14 @@
+get_bill_history:
+  fields:
+    config_entry_id:
+      required: true
+      selector:
+        config_entry:
+          integration: cdgas
+    page:
+      default: 1
+      selector:
+        number:
+          min: 1
+          step: 1
+          mode: box
