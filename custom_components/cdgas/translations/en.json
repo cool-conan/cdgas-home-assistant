@@ -33,6 +33,14 @@
   },
   "entity": {
     "sensor": {
+      "remote_meter_reading": {
+        "name": "Remote gas meter reading",
+        "state_attributes": {
+          "read_at": {
+            "name": "Reading time"
+          }
+        }
+      },
       "arrears": {
         "name": "Total arrears"
       },

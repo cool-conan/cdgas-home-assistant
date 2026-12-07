@@ -2,13 +2,15 @@
 
 import asyncio
 import json
+import logging
 import secrets
 import string
 from base64 import b64decode, b64encode
 from dataclasses import dataclass
-from datetime import date
+from datetime import date, datetime
 from hashlib import sha256
 from math import isfinite
+from zoneinfo import ZoneInfo
 
 from aiohttp import ClientError, ClientSession, ClientTimeout
 from cryptography.hazmat.primitives import padding, serialization
@@ -27,6 +29,8 @@ TIMEOUT = ClientTimeout(total=25)
 BILL_PAGE_SIZE = 10
 HISTORY_PAGE_SIZE = 50
 TIER_NAMES = {"一阶梯": 1, "二阶梯": 2, "三阶梯": 3}
+_LOGGER = logging.getLogger(__name__)
+_CHENGDU_TIME_ZONE = ZoneInfo("Asia/Shanghai")
 
 
 class CdgasError(Exception):
@@ -81,6 +85,14 @@ class Tier:
 
 
 @dataclass(frozen=True)
+class MeterReading:
+    """One cumulative reading from the remote meter."""
+
+    volume_m3: float
+    read_at: str
+
+
+@dataclass(frozen=True)
 class Snapshot:
     """Data needed by the integration's entities."""
 
@@ -91,6 +103,7 @@ class Snapshot:
     tiers: dict[int, Tier]
     bills: tuple[Bill, ...]
     stale: bool = False
+    meter_reading: MeterReading | None = None
 
 
 def _number(value: object) -> float | None:
@@ -361,6 +374,7 @@ class CdgasClient:
         summary = await self._request("/micro/bill/arrearage", {"consNo": number})
         steps = await self._request("/micro/bill/stepFeeInfo", {})
         bills = await self._all_bills(number)
+        meter_reading = await self._meter_reading(number)
         try:
             tiers = {
                 level: Tier(
@@ -382,9 +396,30 @@ class CdgasClient:
                 heating if isinstance(heating, bool) else None,
                 tiers,
                 bills,
+                meter_reading=meter_reading,
             )
         except (AttributeError, KeyError, TypeError, ValueError):
             raise CdgasError("Invalid gas bill summary") from None
+
+    async def _meter_reading(self, number: str) -> MeterReading | None:
+        """Read the optional remote meter without making billing depend on it."""
+        try:
+            result = await self._request("/readMeter/flowData", {"consNo": number})
+            if not isinstance(result, dict):
+                return None
+            volume = _number(result.get("readNum"))
+            raw_time = result.get("readTime")
+            if volume is None or volume < 0 or not isinstance(raw_time, str):
+                return None
+            read_at = datetime.strptime(raw_time, "%Y-%m-%d %H:%M:%S").replace(
+                tzinfo=_CHENGDU_TIME_ZONE
+            )
+            return MeterReading(volume, read_at.isoformat())
+        except (CdgasError, TypeError, ValueError) as err:
+            _LOGGER.debug(
+                "Remote gas meter reading unavailable (%s)", type(err).__name__
+            )
+            return None
 
     async def _authenticated(self, operation, expected: str | None):
         async with self._lock:

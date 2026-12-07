@@ -33,6 +33,14 @@
   },
   "entity": {
     "sensor": {
+      "remote_meter_reading": {
+        "name": "远传气表读数",
+        "state_attributes": {
+          "read_at": {
+            "name": "采集时间"
+          }
+        }
+      },
       "arrears": {
         "name": "欠费总额"
       },

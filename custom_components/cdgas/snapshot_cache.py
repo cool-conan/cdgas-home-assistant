@@ -5,7 +5,7 @@ from dataclasses import asdict
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.storage import Store
 
-from .api import Bill, Snapshot, Tier
+from .api import Bill, MeterReading, Snapshot, Tier
 
 
 class SnapshotCache:
@@ -24,6 +24,7 @@ class SnapshotCache:
         if not isinstance(data, dict) or data.get("card_key") != self._card_key:
             return
         try:
+            meter = data.get("meter_reading")
             self.snapshot = Snapshot(
                 card_key=self._card_key,
                 card_suffix=data["card_suffix"],
@@ -33,6 +34,7 @@ class SnapshotCache:
                     int(level): Tier(**value) for level, value in data["tiers"].items()
                 },
                 bills=tuple(Bill(**value) for value in data["bills"]),
+                meter_reading=MeterReading(**meter) if isinstance(meter, dict) else None,
             )
         except (AttributeError, KeyError, TypeError, ValueError):
             self.snapshot = None

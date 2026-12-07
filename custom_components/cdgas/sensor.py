@@ -7,6 +7,7 @@ from homeassistant.components.sensor import (
     SensorDeviceClass,
     SensorEntity,
     SensorEntityDescription,
+    SensorStateClass,
 )
 from homeassistant.const import PERCENTAGE, UnitOfVolume
 from homeassistant.core import HomeAssistant
@@ -103,9 +104,39 @@ async def async_setup_entry(
     async_add_entities: AddConfigEntryEntitiesCallback,
 ) -> None:
     """Add current billing and tariff entities."""
-    async_add_entities(
-        CdgasSensor(entry.runtime_data, description) for description in SENSORS
-    )
+    coordinator = entry.runtime_data
+    async_add_entities([
+        *(CdgasSensor(coordinator, description) for description in SENSORS),
+        CdgasMeterSensor(coordinator),
+    ])
+
+
+class CdgasMeterSensor(CdgasEntity, SensorEntity):
+    """Expose the cumulative reading when the portal confirms remote data."""
+
+    _attr_device_class = SensorDeviceClass.GAS
+    _attr_native_unit_of_measurement = UnitOfVolume.CUBIC_METERS
+    _attr_state_class = SensorStateClass.TOTAL_INCREASING
+
+    def __init__(self, coordinator: CdgasCoordinator) -> None:
+        super().__init__(coordinator, "remote_meter_reading")
+        self.entity_id = f"sensor.cdgas_{coordinator.card_key[:12]}_remote_meter_reading"
+
+    @property
+    def available(self) -> bool:
+        return super().available and self.coordinator.data.meter_reading is not None
+
+    @property
+    def native_value(self) -> float | None:
+        reading = self.coordinator.data.meter_reading
+        return reading.volume_m3 if reading is not None else None
+
+    @property
+    def extra_state_attributes(self) -> dict:
+        attributes = super().extra_state_attributes
+        if (reading := self.coordinator.data.meter_reading) is not None:
+            attributes["read_at"] = reading.read_at
+        return attributes
 
 
 class CdgasSensor(CdgasEntity, SensorEntity):

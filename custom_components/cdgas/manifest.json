@@ -6,5 +6,5 @@
   "dependencies": ["recorder"],
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "version": "0.2.6"
+  "version": "0.2.7"
 }
