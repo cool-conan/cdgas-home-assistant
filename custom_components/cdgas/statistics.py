@@ -40,14 +40,16 @@ def _merge_months(
     return merged
 
 
-def _monthly_statistics(months: MonthlyTotals, today: date) -> list[StatisticData]:
-    """Place each closed billing month's increment on its last calendar day."""
+def _monthly_statistics(months: MonthlyTotals) -> list[StatisticData]:
+    """Place each settled billing month's increment on its last calendar day.
+
+    Chengdu Gas settles around the 20th, so the newest bill often belongs to
+    the current calendar month and must still be included.
+    """
     rows: list[StatisticData] = []
     total = 0.0
     for month, value in sorted(months.items()):
         period = date.fromisoformat(f"{month}-01")
-        if period >= today.replace(day=1):
-            break
         start = datetime(
             period.year,
             period.month,
@@ -110,12 +112,11 @@ class BillingStatistics:
             await self._store.async_save(updated)
             self._ledger = updated
 
-        today = datetime.now(BILLING_ZONE).date()
         for key, label, unit, unit_class in (
             ("usage", "月度账单用气量", UnitOfVolume.CUBIC_METERS, "volume"),
             ("cost", "月度账单燃气费", "CNY", None),
         ):
-            rows = _monthly_statistics(updated[key], today)
+            rows = _monthly_statistics(updated[key])
             if not rows or rows == self._published.get(key):
                 continue
             metadata = StatisticMetaData(
